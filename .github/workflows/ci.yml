@@ -35,17 +35,20 @@ jobs:
             os: ubuntu-24.04
             platform: generic-unix.xml
             scode: x86-test.xml
+            app_scode: platUnix.xml
             packages: gcc-multilib
 
           - name: linux-x64-64bit
             os: ubuntu-24.04
             platform: generic-unix64.xml
             scode: unix64-test.xml
+            app_scode: platUnix64.xml
 
           - name: linux-arm64-64bit
             os: ubuntu-24.04-arm
             platform: generic-unix64.xml
             scode: unix64-test.xml
+            app_scode: platUnix64.xml
 
     steps:
       - uses: actions/checkout@v7
@@ -82,6 +85,17 @@ jobs:
           source adm/unix/init.sh
           scode=scode/${{ matrix.scode }}
           python3 adm/testreport.py --suite svm --timeout 600 -- bin/svm "${scode%.xml}.scode" -test
+
+      # An app with a Sox service on the built VM: where its port is bound,
+      # with and without SEDONA_BIND_ADDRESS.
+      - name: Test the bind address
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          source adm/unix/init.sh
+          bin/sedonac.sh scode/${{ matrix.app_scode }}
+          bin/sedonac.sh apps/platUnix.sax
+          app_scode=scode/${{ matrix.app_scode }}
+          python3 adm/testbindaddress.py bin/svm "${app_scode%.xml}.scode" apps/platUnix.sab
 
       - name: Upload test results
         if: ${{ !cancelled() }}
