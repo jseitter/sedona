@@ -83,6 +83,19 @@ application. The SoxService opens a configured UDP port (default is
 all the sox commands, and ensuring that sessions are timed out and
 cleaned up properly.
 
+On the platforms that use the standard `inet` natives (Unix, Windows) the
+port is opened on every address of the machine. To open it on one address
+only, set the environment variable `SEDONA_BIND_ADDRESS` before the VM is
+started, for example to `127.0.0.1` when Sox should only be reachable
+from the machine itself:
+
+    SEDONA_BIND_ADDRESS=127.0.0.1 svm kits.scode app.sab
+
+The setting applies to every UDP socket and every TCP server socket the
+VM binds, so also to the web server of the `web` kit. A value that is not
+an IP address is an error: the port is then not opened at all, and the VM
+says so.
+
 ## Java APIs
 
 The open source distribution also includes a full Java implementation of

@@ -62,7 +62,52 @@ bool inet_errorIsWouldBlock()
 }
 
 /**
- * Bind the socket to a local port.
+ * The local address sockets are bound to, from the environment variable
+ * SEDONA_BIND_ADDRESS: an IPv4 or IPv6 address in its usual notation, for
+ * example 127.0.0.1 to be reachable from this machine only. Not set or
+ * empty: every address of the machine, as it always was.
+ *
+ * Fills in the address part of 'addr', which is already set up for every
+ * address. Return 0 on success, non-zero if the variable is set to
+ * something that is not an address this build can bind to.
+ */
+static int inet_bindAddress(struct sockaddr_storage* addr)
+{
+  const char* text = getenv("SEDONA_BIND_ADDRESS");
+  if (text == NULL || text[0] == 0) return 0;
+
+#ifdef SOCKET_FAMILY_INET
+
+  if (inet_pton(AF_INET, text, &((struct sockaddr_in*)addr)->sin_addr) == 1) return 0;
+
+#elif defined( SOCKET_FAMILY_INET6 )
+
+  {
+    struct sockaddr_in6* paddr = (struct sockaddr_in6*)addr;
+    struct in_addr v4;
+
+    if (inet_pton(AF_INET6, text, &paddr->sin6_addr) == 1) return 0;
+
+    // an IPv4 address on an IPv6 socket is its mapped form, ::ffff:a.b.c.d
+    if (inet_pton(AF_INET, text, &v4) == 1)
+    {
+      uint8_t* x = (uint8_t*)&paddr->sin6_addr;
+      memset(x, 0, 10);
+      x[10] = x[11] = 0xff;
+      memcpy(x+12, &v4, 4);
+      return 0;
+    }
+  }
+
+#endif
+
+  printf("  SEDONA_BIND_ADDRESS is not an IP address: %s\n", text);
+  return -1;
+}
+
+/**
+ * Bind the socket to a local port, on every address of the machine or on
+ * the one given by SEDONA_BIND_ADDRESS.
  * Return 0 on success, non-zero on error.
  */
 int inet_bind(socket_t sock, int port)
@@ -103,6 +148,9 @@ int inet_bind(socket_t sock, int port)
   }
 
 #endif
+
+  // a setting that cannot be used is an error, not a reason to listen everywhere
+  if (inet_bindAddress(&addr) != 0) return -1;
 
   rc = bind(sock, (struct sockaddr *)&addr, addrLen);
   
