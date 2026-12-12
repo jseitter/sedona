@@ -45,25 +45,26 @@ int64_t datetimeStd_DateTimeServiceStd_doNow(SedonaVM* vm, Cell* params)
 Cell datetimeStd_DateTimeServiceStd_doGetUtcOffset(SedonaVM* vm, Cell* params)
 {
   Cell result;
-   
-  //  Per Microsoft CRT docs, timezone global variable is updated whenever 
-  //  localtime is called.  QNX follows same convention.
-  //  timezone is difference between localtime and GMT, so we must negate to 
-  //  get utcOffset as we define it.
   time_t now;
-  struct tm *lcltime;
+  struct tm* lcltime;
 
-  tzset();   // set up time zone related variables before calling localtime()
-  
+  tzset();   // the zone may have changed: read it again
   now     = time(NULL);
   lcltime = localtime(&now);
 
+#if defined(__GLIBC__) || defined(__APPLE__) || defined(__FreeBSD__) || \
+    defined(__NetBSD__) || defined(__OpenBSD__) || defined(__EMSCRIPTEN__) || \
+    (defined(__linux__) && !defined(__ANDROID__))
+  //  the offset of local time from UTC now, daylight saving included
+  result.ival = lcltime != NULL ? (int)lcltime->tm_gmtoff : -(int)TIMEZONE;
+#else
+  //  timezone is the standard time's difference to UTC, west positive, so
+  //  it is negated. DAYLIGHT only says that the zone has daylight saving
+  //  rules; whether they are in effect now is tm_isdst.
   result.ival = -(int)TIMEZONE;
-  if (DAYLIGHT)
-      result.ival += 3600;  //  if daylight savings active, advance one hour
-
-//printf("timezone %lld result.ival %d\n", _timezone, result.ival);
+  if (lcltime != NULL && lcltime->tm_isdst > 0)
+      result.ival += 3600;
+#endif
 
   return result;
-  
 }  

@@ -97,6 +97,12 @@ jobs:
           app_scode=scode/${{ matrix.app_scode }}
           python3 adm/testbindaddress.py bin/svm "${app_scode%.xml}.scode" apps/platUnix.sab
 
+      # DateTimeServiceStd's UTC offset under several time zones, against
+      # the C library's, with and without daylight saving in effect.
+      - name: Test the UTC offset
+        if: ${{ !cancelled() }}
+        run: python3 adm/testutcoffset.py
+
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7
