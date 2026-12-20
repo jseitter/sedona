@@ -44,6 +44,9 @@
 //   by (2^16 * blockSize).  Use a larger block size for bigger
 //   images, or a small size like 1 byte to optimize for tight
 //   code space.
+//   The platforms below use 4 unless the compiler command line sets
+//   it (-DSCODE_BLOCK_SIZE=16, for example in SVM_CFLAGS). The VM
+//   only loads an image whose blockSize is the same.
 //
 // Sedona Code Block Size <-> Address
 //   Must define the following macro which takes a code base addr
@@ -98,8 +101,10 @@
 // macros
 #define USE_STANDARD_MAIN
 #define IS_LITTLE_ENDIAN
-#define SCODE_BLOCK_SIZE 4
-#define block2addr(cb, block) ((cb) + (block<<2))
+#ifndef SCODE_BLOCK_SIZE
+  #define SCODE_BLOCK_SIZE 4
+#endif
+#define block2addr(cb, block) ((cb) + ((size_t)(block) * SCODE_BLOCK_SIZE))
 #define SCODE_DEBUG
 #define TRUE 1
 #define FALSE 0
@@ -125,8 +130,10 @@
 
 // macros
 #define USE_STANDARD_MAIN
-#define SCODE_BLOCK_SIZE 4
-#define block2addr(cb, block) ((cb) + (block<<2))
+#ifndef SCODE_BLOCK_SIZE
+  #define SCODE_BLOCK_SIZE 4
+#endif
+#define block2addr(cb, block) ((cb) + ((size_t)(block) * SCODE_BLOCK_SIZE))
 #define SCODE_DEBUG
 #ifndef TRUE
   #define TRUE 1
@@ -190,8 +197,10 @@
 
 // macros
 #define USE_STANDARD_MAIN
-#define SCODE_BLOCK_SIZE 4
-#define block2addr(cb, block) ((cb) + (block<<2))
+#ifndef SCODE_BLOCK_SIZE
+  #define SCODE_BLOCK_SIZE 4
+#endif
+#define block2addr(cb, block) ((cb) + ((size_t)(block) * SCODE_BLOCK_SIZE))
 #define _chdir chdir
 
 #ifndef TRUE
