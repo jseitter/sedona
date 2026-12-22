@@ -166,6 +166,7 @@ permissions are required for operations:
   | ar/aw | **ar** on "from" component and **aw** on "to" component to create link |
   | aw    | on "to" component to delete a link |
   | ua    | on User component to read, write, modify, delete |
+  | ua    | on parent to add a User component |
 
 Sox Implementation Notes:
 
