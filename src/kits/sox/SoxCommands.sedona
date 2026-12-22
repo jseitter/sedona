@@ -569,6 +569,10 @@ class SoxCommands
     {
       compType = kit.type(typeId)
       if (compType == null || compType.isPrimitive()) { res.error("bad type"); return }
+
+      // a new user comes with its credentials and permissions: as
+      // writing those of a user, adding one needs user admin
+      if (compType.is(User.type) && !session.user.has(parent, User.ua)) { res.error("denied"); return }
     }
 
     // add comp to application

@@ -166,6 +166,7 @@ permissions are required for operations:
   | ar/aw | **ar** on "from" component and **aw** on "to" component to create link |
   | aw    | on "to" component to delete a link |
   | ua    | on User component to read, write, modify, delete |
+  | ua    | on parent to add a User component |
 
 Sox Implementation Notes:
 
@@ -185,3 +186,7 @@ associated with provisioning:
  | User.provApp  | read/write "app.sab"    | 0x01 |
  | User.provKits | read/write "kits.scode" | 0x02 |
  | User.provSvm  | read/write "svm.\*"     | 0x04 |
+ | User.provFiles | read/write every other file | 0x08 |
+
+A user without provFiles can neither read nor write, nor rename, a
+file which is not "app.\*", "kits.\*" or "svm\*".

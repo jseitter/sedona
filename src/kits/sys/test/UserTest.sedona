@@ -59,9 +59,9 @@ class UserTest
     assert(!u.canProv("kits.scode"))
     assert(!u.canProv("svm"))
     assert(!u.canProv("svm.exe"))
-    assert(u.canProv("blob.txt"))
-    assert(u.canProv("ap"))
-    assert(u.canProv(""))
+    assert(!u.canProv("blob.txt"))
+    assert(!u.canProv("ap"))
+    assert(!u.canProv(""))
 
     // the case of the name doesn't matter
     assert(!u.canProv("APP.SAB"))
@@ -74,11 +74,24 @@ class UserTest
     assert(u.canProv("APP.sab"))
     assert(!u.canProv("kits.scode"))
     assert(!u.canProv("svm"))
+    assert(!u.canProv("blob.txt"))
 
     u.prov := User.provKits | User.provSvm
     assert(!u.canProv("app.sab"))
     assert(u.canProv("KITS.scode"))
     assert(u.canProv("svm"))
+    assert(!u.canProv("blob.txt"))
+
+    // every other file needs provFiles, and provFiles alone
+    // opens none of the app, the kits and the svm
+    u.prov := User.provFiles
+    assert(u.canProv("blob.txt"))
+    assert(u.canProv("ap"))
+    assert(!u.canProv("kits.xml"))
+    assert(u.canProv("io.tbl"))
+    assert(!u.canProv("app.sab"))
+    assert(!u.canProv("kits.scode"))
+    assert(!u.canProv("svm"))
   }
 
   static void verifyHas(int groups, int perm, int has, bool result)

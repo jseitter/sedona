@@ -35,6 +35,11 @@ public class SecurityTest
   public void doTest()
     throws Exception
   {                        
+    // a file that is not the app, the kits or the svm
+    FileOutputStream blob = new FileOutputStream(new File(testDir(), "blob.txt"));
+    blob.write("blob".getBytes("UTF-8"));
+    blob.close();
+
     // verify root has full access       
     connect("root");
     verifyPerm(g0,   or|ow|oi|ar|aw|ai|ua);
@@ -50,6 +55,7 @@ public class SecurityTest
     verifyProv(getSvmName(), true);
     verifyProv("kits.scode", false);
     verifyProv("app.sab", false);
+    verifyProv("blob.txt", true);
     client.close();     
     
     // verify ann has full access op access only to group 0   
@@ -68,6 +74,7 @@ public class SecurityTest
     verifyProv("svm.exe", false);
     verifyProv("kits.scode", false);
     verifyProv("app.sab", true);
+    verifyProv("blob.txt", false);
     client.close();     
     
     // verify bob has ro group 0 and or/ow in group 2
@@ -83,6 +90,7 @@ public class SecurityTest
     verifyProv("svm.exe", false);
     verifyProv("kits.scode", true);
     verifyProv("app.sab", false);             
+    verifyProv("blob.txt", false);
     client.close();                   
     
     // dan 
@@ -104,7 +112,53 @@ public class SecurityTest
     verifyTree(g2, false);
     verifyTree(g3, true);
     client.close();                    
+
+    // eng has every permission but user admin, in all groups:
+    // it adds a folder to the users, but no user
+    connect("eng");
+    verifyAddUser(false);
+    client.close();
+
+    // root has user admin: it adds a user
+    connect("root");
+    verifyAddUser(true);
+    client.close();
   }              
+
+  void verifyAddUser(boolean can)
+    throws Exception
+  {
+    SoxComponent c = client.load(users.id());
+    int origNumKids = client.update(c, TREE).children().length;
+
+    // a folder needs admin write only
+    SoxComponent folder = client.add(c, schema.type("sys::Folder"), "folder", new Value[] {Int.make(0x01)});
+    verifyEq(client.update(c, TREE).children().length, origNumKids+1);
+    client.delete(folder);
+
+    // a user with every permission
+    Value[] values = new Value[]
+    {
+      Int.make(0x01),
+      new Buf(UserUtil.credentials("mal", "pw")),
+      Int.make(0x7f7f7f7f),
+      Byte.make(0xff),
+    };
+    Exception ex = null;
+    SoxComponent user = null;
+    try { user = client.add(c, schema.type("sys::User"), "mal", values); } catch (Exception e) { ex = e; }
+    if (can)
+    {
+      verify(ex == null);
+      verifyEq(client.update(c, TREE).children().length, origNumKids+1);
+      client.delete(user);
+    }
+    else
+    {
+      verify(ex != null);
+    }
+    verifyEq(client.update(c, TREE).children().length, origNumKids);
+  }
   
   void verifyPerm(OfflineComponent s, int perm)
     throws Exception
@@ -509,9 +563,10 @@ public class SecurityTest
     this.sox   = app.add(service, new OfflineComponent(schema.type("sox::SoxService"), "sox"));
     this.users = app.add(service, new OfflineComponent(schema.type("sys::UserService"), "users"));
     
-    this.root = newUser("root", 0x01, 0x7f7f7f7f, provSvm);
+    this.root = newUser("root", 0x01, 0x7f7f7f7f, provSvm|provFiles);
     this.ann  = newUser("ann",  0x01, (or|ow|oi), provApp);
     this.bob  = newUser("bob",  0x01, ((or|ow) << 16) | or, provKits);
+    this.eng  = newUser("eng",  0x01, 0x3f3f3f3f, 0);
     this.dan  = newUser("dan",  0x01, ((ar|aw|or|ow|oi|ua)<<24)|((ar|ai|or|ow)<<16)|((or|oi)<<8), 0);
     this.u0   = newUser("u0",   0x01,  0, 0);
     this.u3   = newUser("u2",   0x08,  0, 0);
@@ -581,6 +636,7 @@ public class SecurityTest
         OfflineComponent root;
         OfflineComponent ann;
         OfflineComponent bob;
+        OfflineComponent eng;
         OfflineComponent dan;
         OfflineComponent u0;
         OfflineComponent u3;
