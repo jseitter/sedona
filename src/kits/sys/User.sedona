@@ -31,6 +31,7 @@ class User
   define int provApp  = 0x01  // permission to provision app.sab
   define int provKits = 0x02  // permission to provision kits.scode
   define int provSvm  = 0x04  // permission to provision svm native image
+  define int provFiles = 0x08 // permission to provision every other file
 
 ////////////////////////////////////////////////////////////////
 // Properties
@@ -78,14 +79,17 @@ class User
   }
 
   **
-  ** Can this user provisiong (read/write) the specified file.
+  ** Can this user provision (read/write) the specified file.
+  ** A file which is not the app, the kits or the svm needs
+  ** provFiles: other files of the device, such as its
+  ** configuration, are no more open than these.
   **
   bool canProv(Str uri)
   {                
-    if (hasPrefix(uri, "app."))  return (prov & provApp)  != 0
-    if (hasPrefix(uri, "kits.")) return (prov & provKits) != 0
-    if (hasPrefix(uri, "svm"))   return (prov & provSvm)  != 0
-    return true
+    if (hasPrefix(uri, "app."))  return (prov & provApp)   != 0
+    if (hasPrefix(uri, "kits.")) return (prov & provKits)  != 0
+    if (hasPrefix(uri, "svm"))   return (prov & provSvm)   != 0
+    return (prov & provFiles) != 0
   }
 
   **

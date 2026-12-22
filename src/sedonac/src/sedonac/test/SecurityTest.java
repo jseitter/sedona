@@ -35,6 +35,11 @@ public class SecurityTest
   public void doTest()
     throws Exception
   {                        
+    // a file that is not the app, the kits or the svm
+    FileOutputStream blob = new FileOutputStream(new File(testDir(), "blob.txt"));
+    blob.write("blob".getBytes("UTF-8"));
+    blob.close();
+
     // verify root has full access       
     connect("root");
     verifyPerm(g0,   or|ow|oi|ar|aw|ai|ua);
@@ -50,6 +55,7 @@ public class SecurityTest
     verifyProv(getSvmName(), true);
     verifyProv("kits.scode", false);
     verifyProv("app.sab", false);
+    verifyProv("blob.txt", true);
     client.close();     
     
     // verify ann has full access op access only to group 0   
@@ -68,6 +74,7 @@ public class SecurityTest
     verifyProv("svm.exe", false);
     verifyProv("kits.scode", false);
     verifyProv("app.sab", true);
+    verifyProv("blob.txt", false);
     client.close();     
     
     // verify bob has ro group 0 and or/ow in group 2
@@ -83,6 +90,7 @@ public class SecurityTest
     verifyProv("svm.exe", false);
     verifyProv("kits.scode", true);
     verifyProv("app.sab", false);             
+    verifyProv("blob.txt", false);
     client.close();                   
     
     // dan 
@@ -509,7 +517,7 @@ public class SecurityTest
     this.sox   = app.add(service, new OfflineComponent(schema.type("sox::SoxService"), "sox"));
     this.users = app.add(service, new OfflineComponent(schema.type("sys::UserService"), "users"));
     
-    this.root = newUser("root", 0x01, 0x7f7f7f7f, provSvm);
+    this.root = newUser("root", 0x01, 0x7f7f7f7f, provSvm|provFiles);
     this.ann  = newUser("ann",  0x01, (or|ow|oi), provApp);
     this.bob  = newUser("bob",  0x01, ((or|ow) << 16) | or, provKits);
     this.dan  = newUser("dan",  0x01, ((ar|aw|or|ow|oi|ua)<<24)|((ar|ai|or|ow)<<16)|((or|oi)<<8), 0);

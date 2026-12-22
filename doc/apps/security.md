@@ -185,3 +185,7 @@ associated with provisioning:
  | User.provApp  | read/write "app.sab"    | 0x01 |
  | User.provKits | read/write "kits.scode" | 0x02 |
  | User.provSvm  | read/write "svm.\*"     | 0x04 |
+ | User.provFiles | read/write every other file | 0x08 |
+
+A user without provFiles can neither read nor write, nor rename, a
+file which is not "app.\*", "kits.\*" or "svm\*".

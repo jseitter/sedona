@@ -270,7 +270,13 @@ the files associated with provisioning:
 <tr><th>User.provApp</th><td>read/write "app.sab"</td><td>0x01</td></tr>
 <tr><th>User.provKits</th><td>read/write "kits.scode"</td><td>0x02</td></tr>
 <tr><th>User.provSvm</th><td>read/write "svm.*"</td><td>0x04</td></tr>
+<tr><th>User.provFiles</th><td>read/write every other file</td><td>0x08</td></tr>
 </table>
+
+<p>
+A user without provFiles can neither read nor write, nor rename, a
+file which is not "app.*", "kits.*" or "svm*".
+</p>
 
 <p></p>
 

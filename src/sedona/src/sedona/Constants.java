@@ -50,6 +50,7 @@ public interface Constants
   public static final int provApp  = 0x01;  // permission to provision app.sab
   public static final int provKits = 0x02;  // permission to provision kits.scode
   public static final int provSvm  = 0x04;  // permission to provision svm native image
+  public static final int provFiles = 0x08; // permission to provision every other file
 
 
 }
